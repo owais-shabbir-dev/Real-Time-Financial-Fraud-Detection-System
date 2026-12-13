@@ -107,3 +107,32 @@ threshold will be chosen on validation data (cross-validation inside train), nev
 **Limitations:** only Logistic Regression was tested, and only 3 folds were used (mean values,
 no spread reported). Tree models and XGBoost may behave differently, so class weights will be
 re-checked during model training. Decided by: Owais
+## Decision 5: Model comparison and selection
+
+- **Options:** Logistic Regression, Decision Tree, Random Forest, XGBoost
+- **Method:** 5-fold CV on train only, main metric PR-AUC (supporting: best F1)
+- **Result:** LR 0.737, DT 0.431, RF 0.823, XGB 0.834 (PR-AUC)
+- **Choice:** Tune Random Forest and XGBoost; keep Decision Tree only as a baseline
+- **Why:** Accuracy is misleading with 0.17% fraud; PR-AUC shows how well fraud is found. DT was much weaker.
+
+## Decision 6: Hyperparameter tuning
+
+- **Method:** Random search, 5-fold CV on train only
+- **XGBoost:** 15 candidates, best PR-AUC 0.8529 (subsample 0.7, scale_pos_weight 1, n_estimators 600, min_child_weight 1, max_depth 5, learning_rate 0.05, colsample_bytree 0.85)
+- **Random Forest:** 6 candidates, best PR-AUC 0.8432 (n_estimators 200, min_samples_leaf 2, max_features sqrt, max_depth 20, class_weight None)
+- **Choice:** XGBoost is the final model
+- **Why:** Highest tuned PR-AUC (0.8529 vs 0.8432)
+
+## Decision 7: Threshold selection
+
+- **Method:** Out-of-fold predictions on train (test set not used)
+- **Result:** XGBoost best-F1 threshold 0.394 (P 0.942, R 0.815, F1 0.874); F1 is flat between 0.3 and 0.5
+- **Choice:** Final threshold 0.40
+- **Why:** Chosen on validation data, not test, so the test result stays honest. The flat plateau means the exact value is not sensitive.
+
+## Decision 8: One-time test evaluation
+
+- **Method:** Final XGBoost trained on full train, evaluated once on test at threshold 0.40
+- **Result:** PR-AUC 0.8282, ROC-AUC 0.9708, precision 0.9595, recall 0.7474, F1 0.8402; confusion matrix [[56648, 3], [24, 71]]
+- **Choice:** Test set is now used; no more tuning
+- **Why:** Tuning after seeing test results would make the evaluation biased.
