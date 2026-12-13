@@ -202,7 +202,7 @@ python -m pytest tests -v
 - [x] FastAPI backend
 - [x] Streamlit dashboard
 - [x] Testing (pytest)
-- [ ] Final report
+- [x] Final report
 
 ## Tech stack
 
